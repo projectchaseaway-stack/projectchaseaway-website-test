@@ -1,0 +1,18 @@
+---
+import type {PageMedia} from '../lib/page-content';
+interface Props {media:PageMedia[]}
+const {media}=Astro.props;
+---
+{media.length > 0 && <div class="wrap attachment-grid">
+  {media.map(item => <figure>
+    {item.kind === 'image' ? <img src={item.url} alt={item.alt} loading="lazy"/>
+      : item.kind === 'video' ? <video controls playsinline preload="metadata" aria-label={item.alt} src={item.url}></video>
+      : <a class="line-link" href={item.url}>{item.alt} ↗</a>}
+    {item.caption && <figcaption>{item.caption}</figcaption>}
+  </figure>)}
+</div>}
+<style>
+  .attachment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:2rem;padding-block:2.5rem}
+  figure{min-width:0;margin:0}img,video{display:block;width:100%;max-height:72vh;object-fit:contain;background:#17181a}
+  figcaption{margin-top:.6rem;line-height:1.5}
+</style>

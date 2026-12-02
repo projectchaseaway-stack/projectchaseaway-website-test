@@ -1,0 +1,9 @@
+.local-cases/
+.env
+.env.*
+!.env.example
+offline/
+preview.html
+test-results/
+playwright-report/
+docs/screenshots/

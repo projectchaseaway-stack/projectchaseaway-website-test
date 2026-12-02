@@ -1,0 +1,13 @@
+---
+import {getPageCopy} from '../../lib/page-content';
+import Layout from '../../layouts/Layout.astro';
+import {getInsights} from '../../lib/content';
+import StoryImage from '../../components/StoryImage.astro';
+import '../../styles/stories.css';
+const copy=await getPageCopy('insights');
+const items=await getInsights();
+---
+<Layout page="insights" title={copy.metaTitle} description={copy.metaDescription}>
+<section class="editorial"><header class="editorial-head"><p class="eyeline">{copy.eyebrow}</p><h1>{copy.headline}</h1><p class="lede">{copy.introduction}</p></header>
+{items.length?<div class="story-grid">{items.map(i=><a class="story-link" href={`/insights/${i.slug}/`}>{i.cover?.url&&<div class="story-thumb"><StoryImage media={i.cover}/></div>}<p class="story-meta">{i.category}</p><h2>{i.title} ↗</h2><p>{i.summary}</p></a>)}</div>:<p class="empty">{copy.emptyMessage} <a href="/capabilities/">{copy.emptyLink}</a></p>}</section></Layout>
+

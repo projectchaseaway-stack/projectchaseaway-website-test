@@ -1,0 +1,47 @@
+---
+import {getPageCopy,getPageMedia,type PageKey} from '../lib/page-content';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import {getSettings} from '../lib/content';
+import PageAttachments from '../components/PageAttachments.astro';
+interface Props {page:PageKey;title:string;description?:string;image?:string;type?:string}
+const {page,title,description,image,type='website'}=Astro.props;
+const settings=await getSettings();
+const [copy,pageMedia,globalMedia]=await Promise.all([
+ getPageCopy('global',{studioName:settings?.studioName,defaultDescription:settings?.seoDescription,footerDescription:settings?.footer}),
+ getPageMedia(page),getPageMedia('global')
+]);
+const name=copy.studioName;
+const summary=description || copy.defaultDescription;
+const links=[[copy.navWork,'/work'],[copy.navCapabilities,'/capabilities'],[copy.navStudio,'/about'],[copy.navInsights,'/insights']];
+const base=Astro.site;
+const canonical=base ? new URL(Astro.url.pathname, base).href : undefined;
+const ogImage=image || '/assets/fold-study.png';
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101114"/><title>{title} | {name}</title><meta name="description" content={summary}/><link rel="icon" href="/favicon.svg"/>{canonical && <link rel="canonical" href={canonical}/>}<meta property="og:title" content={title+' | '+name}/><meta property="og:type" content={type}/><meta property="og:description" content={summary}/>{canonical && <meta property="og:url" content={canonical}/>}<meta property="og:image" content={base?new URL(ogImage,base).href:ogImage}/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Organization',name,url:base?.href}).replace(/</g,'\\u003c')}/><slot name="head"/></head>
+<body><a href="#main" class="skip">{copy.skip}</a>
+<header class="mast"><div class="wrap mast-inner"><a class="wordmark" href="/" aria-label={name+' home'}>{settings?.logo?.url ? <img width="34" height="34" src={settings.logo.url} alt=""/> : <span class="brand-mark" aria-hidden="true"></span>}{name.toLowerCase()}<span class="brand-dot">.</span></a>
+<nav class="desktop-nav" aria-label="Main navigation">{links.map(([label,url])=><a href={url} aria-current={Astro.url.pathname.startsWith(url)?'page':undefined}>{label}</a>)}</nav><a class="nav-project" href="/contact">{copy.projectCTA} <span aria-hidden="true">↗</span></a><details class="mobile-nav"><summary>{copy.menu}</summary><nav aria-label="Mobile navigation">{[...links,[copy.projectCTA,'/contact']].map(([label,url])=><a href={url}>{label} <span aria-hidden="true">↗</span></a>)}</nav></details></div></header>
+<main id="main"><slot/><PageAttachments media={pageMedia}/><PageAttachments media={globalMedia}/></main><footer class="foot"><div class="wrap footer-inner"><a class="wordmark" href="/">{name.toLowerCase()}.</a><span>{copy.footerDescription}</span><div>{settings?.socialLinks?.map(link=><a href={link.url}>{link.label}</a>)}<a href="/privacy">{copy.privacy}</a><a href="/contact">{copy.contact}</a></div></div></footer>
+<script>
+const motion=matchMedia('(prefers-reduced-motion: no-preference)');
+if(motion.matches){
+  Promise.all([import('gsap'),import('gsap/ScrollTrigger')]).then(([{gsap},{ScrollTrigger}])=>{
+    if(!motion.matches)return;
+    gsap.registerPlugin(ScrollTrigger);
+    const context=gsap.context(()=>{
+      gsap.from('.hero-copy h1',{y:19,duration:.65,ease:'power2.out'});
+      gsap.utils.toArray<HTMLElement>('[data-rise]').forEach(el=>gsap.from(el,{y:15,duration:.5,scrollTrigger:{trigger:el,start:'top 95%',once:true}}));
+    });
+    motion.addEventListener('change',()=>context.revert(),{once:true});
+  }).catch(()=>{});
+}
+if(motion.matches && matchMedia('(hover:hover) and (pointer:fine)').matches){
+ document.querySelectorAll<HTMLElement>('.button').forEach(link=>{
+  link.addEventListener('pointermove',e=>{if(!motion.matches)return;const r=link.getBoundingClientRect();link.style.translate=((e.clientX-r.left-r.width/2)*.035)+'px '+((e.clientY-r.top-r.height/2)*.08)+'px';});
+  link.addEventListener('pointerleave',()=>link.style.removeProperty('translate'));
+ });
+}
+document.addEventListener('keydown',e=>{const menu=document.querySelector<HTMLDetailsElement>('.mobile-nav');if(e.key==='Escape'&&menu?.open){menu.open=false;menu.querySelector('summary')?.focus();}});
+</script></body></html>

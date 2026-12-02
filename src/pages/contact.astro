@@ -1,0 +1,122 @@
+---
+import {getPageCopy} from '../lib/page-content';
+import Layout from '../layouts/Layout.astro';
+import { inquiryOptions } from '../lib/inquiry';
+import {getSettings} from '../lib/content';
+const [copy,settings]=await Promise.all([getPageCopy('contact'),getSettings()]);
+const contactEmail=settings?.contactEmail?.trim();
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+const live = import.meta.env.PUBLIC_INQUIRY_MODE === 'live' && Boolean(sitekey);
+const shortFields = [
+  { key: 'fullName', label: copy.fullNameLabel, auto: 'name', max: 120 },
+  { key: 'email', label: copy.emailLabel, auto: 'email', max: 254 },
+  { key: 'company', label: copy.companyLabel, auto: 'organization', max: 160 },
+  { key: 'country', label: copy.countryLabel, auto: 'country-name', max: 100 },
+];
+const choices = [
+  { key: 'service', label: copy.serviceLabel, items: inquiryOptions.service },
+  { key: 'budget', label: copy.budgetLabel, items: inquiryOptions.budget },
+  { key: 'timeline', label: copy.timelineLabel, items: inquiryOptions.timeline },
+];
+---
+<Layout page="contact" title={copy.metaTitle} description={copy.metaDescription}>
+  <section class="inquiry-section">
+    <header class="inquiry-intro">
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h1>{copy.headline}<br/>{copy.headlineLineTwo}<span>?</span></h1>
+      <p>{copy.introduction}</p>
+      {contactEmail && <a class="line-link" href={"mailto:"+contactEmail}>{contactEmail}</a>}
+    </header>
+    <form id="inquiry-form" data-copy={JSON.stringify(copy)} data-live={live ? 'yes' : 'no'} action="/api/inquiry" method="post">
+      <p id="mode-note">{live ? copy.requiredNote : copy.closedNote}</p>
+      <noscript>{copy.noScript}</noscript>
+      <div class="fields">
+        {shortFields.map(f => <label for={f.key}>{f.label}
+          <input name={f.key} id={f.key} type={f.key === 'email' ? 'email' : 'text'} autocomplete={f.auto} maxlength={f.max} required aria-describedby={f.key+'-error'}/>
+          <small id={f.key+'-error'}></small></label>)}
+        {choices.map(f => <label for={f.key}>{f.label}
+          <select id={f.key} name={f.key} required aria-describedby={f.key+'-error'}><option value="">{copy.selectPrompt}</option>{f.items.map((i,n) => <option value={i}>{copy[f.key+"Option"+(n+1)]}</option>)}</select>
+          <small id={f.key+'-error'}></small></label>)}
+        <label class="wide" for="description">{copy.descriptionLabel}
+          <textarea name="description" id="description" rows="4" minlength="10" maxlength="3000" required aria-describedby="description-error"></textarea>
+          <small id="description-error"></small></label>
+      </div>
+      <div class="trap" aria-hidden="true"><label>{copy.website}<input name="website" tabindex="-1" autocomplete="off"/></label></div>
+      <div class="consent"><input id="consent" name="consent" type="checkbox" value="yes" required aria-describedby="consent-error"/>
+        <label for="consent">{copy.consentLabel} <a href="/privacy">{copy.privacyLink}</a></label></div>
+      <small id="consent-error"></small>
+      {live && <div class="cf-turnstile" data-sitekey={sitekey} data-action="inquiry"></div>}
+      <button type="submit" disabled>{copy.submitLabel} <span aria-hidden="true">↗</span></button>
+      <p class="feedback" role="status" aria-live="polite" tabindex="-1"></p>
+    </form>
+  </section>
+  {live && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>}
+</Layout>
+<script>
+  import { validateInquiry } from '../lib/inquiry';
+  function setup() {
+    const form = document.querySelector<HTMLFormElement>('#inquiry-form');
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = 'yes';
+    const copy:Record<string,string>=JSON.parse(form.dataset.copy || '{}');
+    const live = form.dataset.live === 'yes';
+    const mock = !live && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const status = form.querySelector<HTMLElement>('.feedback')!;
+    if (mock) {
+      document.querySelector('#mode-note')!.textContent = copy.previewNote;
+      button.textContent = copy.testLabel;
+    }
+    button.disabled = !live && !mock;
+    form.noValidate = true;
+    function showErrors(errors: Record<string, string>) {
+      for (const field of form!.querySelectorAll<HTMLElement>('[aria-describedby]')) {
+        const error = errors[field.id] ? copy[field.id+'Error'] || errors[field.id] : '';
+        field.setAttribute('aria-invalid', error ? 'true' : 'false');
+        document.getElementById(field.id + '-error')!.textContent = error;
+      }
+      if (Object.keys(errors).length) document.getElementById(Object.keys(errors)[0])?.focus();
+    }
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const data = Object.fromEntries(new FormData(form));
+      const errors = validateInquiry(data);
+      showErrors(errors);
+      if (Object.keys(errors).length) { status.textContent = copy.checkFields; return; }
+      if (mock) { status.textContent = copy.previewSuccess; return; }
+      if (!live) return;
+      button.disabled = true;
+      status.textContent = copy.sendingNote;
+      try {
+        const response = await fetch('/api/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, token: data['cf-turnstile-response'] }) });
+        const result = await response.json();
+        if (result.errors) showErrors(result.errors);
+        status.textContent = result.message || copy.deliveryUnconfirmed;
+        if (response.ok && result.status === 'accepted') form.reset();
+      } catch { status.textContent = copy.deliveryFailure; }
+      finally {
+        (window as Window & { turnstile?: { reset(): void } }).turnstile?.reset();
+        button.disabled = false;
+      }
+    });
+  }
+  setup();
+  document.addEventListener('astro:page-load', setup);
+</script>
+<style>
+  .inquiry-section{max-width:1440px;margin:auto;padding:clamp(5rem,10vw,11rem) clamp(1.25rem,5vw,6rem);display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,8rem);align-items:start;color:#f5f4ef;background:#101114}
+  .eyebrow{font:600 .76rem/1.3 monospace;text-transform:uppercase;letter-spacing:.12em;color:#d0ff43}
+  .inquiry-intro h1{font-size:clamp(3.4rem,7vw,7.5rem);letter-spacing:-.065em;line-height:.98;margin:.4em 0}.inquiry-intro h1 span{color:#d0ff43}
+  .inquiry-intro>p:last-child{max-width:34ch;font-size:1.16rem;line-height:1.6;color:#c5c5c1}
+  form{border-top:1px solid #626466;padding-top:1rem;min-width:0}#mode-note{color:#c5c5c1;font-size:.92rem;margin:0 0 2rem}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}.fields label{display:grid;gap:.48rem;min-width:0;font-weight:600;font-size:.92rem}
+  .fields input,.fields select,.fields textarea{width:100%;box-sizing:border-box;background:#1a1b1e;border:1px solid #696b6c;color:#f5f4ef;border-radius:2px;padding:.65rem .7rem;font:inherit;min-height:44px;color-scheme:dark}
+  .fields textarea{resize:vertical}.fields .wide{grid-column:1/-1}.trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .consent{display:flex;align-items:baseline;gap:.6rem;margin:1.4rem 0 .4rem;font-size:.92rem;line-height:1.5}.consent input{accent-color:#d0ff43}.consent a{text-decoration:underline}
+  small{color:#ffb5a7;font-size:.82rem}small:empty{display:none}.fields [aria-invalid=true]{border-color:#ffb5a7}
+  button{margin-top:1rem;border:0;background:#d0ff43;color:#101114;padding:.8rem 1.3rem;font:inherit;font-weight:700;cursor:pointer}button span{margin-left:1.5rem}
+  button:disabled{opacity:.6;cursor:default}.feedback{min-height:1.5em;line-height:1.6}.cf-turnstile{margin-top:1rem}
+  :is(input,select,textarea,button,a):focus-visible{outline:2px solid #d0ff43;outline-offset:3px}
+  @media(max-width:800px){.inquiry-section{grid-template-columns:1fr}}@media(max-width:500px){.fields{grid-template-columns:1fr}}
+</style>

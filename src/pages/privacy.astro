@@ -1,0 +1,23 @@
+---
+import {getPageCopy} from '../lib/page-content';
+import Layout from '../layouts/Layout.astro';
+const copy=await getPageCopy('privacy');
+---
+<Layout page="privacy" title={copy.metaTitle} description={copy.metaDescription}>
+  <article class="privacy">
+    <p class="eyebrow">{copy.eyebrow}</p>
+    <h1>{copy.headline}</h1>
+    <h2>{copy.inquiryTitle}</h2>
+    <p>{copy.inquiryBody}</p>
+    <h2>{copy.previewTitle}</h2>
+    <p>{copy.previewBody}</p>
+    <h2>{copy.deliveryTitle}</h2>
+    <p>{copy.deliveryBody}</p>
+    <a href="/contact">{copy.contactLink}</a>
+  </article>
+</Layout>
+<style>
+  .privacy{max-width:900px;margin:auto;padding:clamp(4rem,9vw,9rem) clamp(1.4rem,5vw,5rem);line-height:1.65}
+  .eyebrow{text-transform:uppercase;letter-spacing:.14em;font:600 .76rem/1.5 monospace}.privacy h1{font-size:clamp(2.8rem,7vw,6rem);line-height:1.02;letter-spacing:-.055em;margin:.32em 0 .8em}
+  h2{margin-top:2rem;font-size:1.45rem}.privacy a{display:inline-block;margin-top:1.4rem;text-decoration:underline}
+</style>

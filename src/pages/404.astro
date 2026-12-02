@@ -1,0 +1,6 @@
+---
+import {getPageCopy} from '../lib/page-content';
+import Layout from '../layouts/Layout.astro';
+const copy=await getPageCopy('notFound');
+---
+<Layout page="notFound" title={copy.metaTitle}><div class="wrap page-head"><span class="eyebrow">{copy.eyebrow}</span><h1>{copy.headline} <em>{copy.headlineEmphasis}</em></h1><p>{copy.explanation}</p><a href="/" class="button primary">{copy.homeLink}</a></div></Layout>

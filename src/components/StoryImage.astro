@@ -1,0 +1,8 @@
+---
+import {imageUrl} from '../lib/content';
+interface Props {media:{url:string;alt:string};eager?:boolean; sizes?:string}
+const {media,eager=false,sizes='100vw'}=Astro.props;
+const responsive=media.url.startsWith('https://cdn.sanity.io/images/');
+---
+<img src={imageUrl(media.url,1440)} srcset={responsive?[480,800,1200,1800].map(w=>`${imageUrl(media.url,w)} ${w}w`).join(', '):undefined} sizes={responsive?sizes:undefined} alt={media.alt||''} loading={eager?'eager':'lazy'} decoding="async" width="1440" height="900" />
+

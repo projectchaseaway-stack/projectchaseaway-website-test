@@ -1,0 +1,10 @@
+header nav{display:flex;gap:1.3rem;align-items:center}
+header nav a:first-child{font:inherit;letter-spacing:normal;text-decoration:underline}
+header nav a[aria-current]{color:var(--volt)}
+aside{position:sticky;top:1rem}aside p,#state,fieldset small{display:block;margin:.7rem 0 1rem;color:#50534e;font-size:.9rem}
+#copy{display:grid;gap:1.2rem;margin:1.5rem 0 2rem}
+#copy textarea{font:400 1rem/1.5 system-ui}
+.attachment-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+fieldset button,#withdraw{background:transparent}
+#add-link{margin-top:.5rem}
+@media(max-width:690px){aside{position:static}header nav{gap:.75rem;font-size:.85rem}}

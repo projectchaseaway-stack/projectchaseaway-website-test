@@ -1,0 +1,30 @@
+---
+import {getServices} from '../lib/content';
+import {getPageCopy} from '../lib/page-content';
+const [services,copy]=await Promise.all([getServices(),getPageCopy('capabilities')]);
+const groups=[
+ {key:'CREATE',label:copy.createLabel,name:copy.createTitle,description:copy.createDescription,items:[copy.createItem1,copy.createItem2,copy.createItem3]},
+ {key:'EVOLVE',label:copy.evolveLabel,name:copy.evolveTitle,description:copy.evolveDescription,items:[copy.evolveItem1,copy.evolveItem2,copy.evolveItem3]},
+ {key:'BUILD',label:copy.buildLabel,name:copy.buildTitle,description:copy.buildDescription,items:[copy.buildItem1,copy.buildItem2,copy.buildItem3]},
+ {key:'PARTNER',label:copy.partnerLabel,name:copy.partnerTitle,description:copy.partnerDescription,items:[copy.partnerItem1,copy.partnerItem2,copy.partnerItem3]}
+];
+---
+<div class="service-list">
+  {groups.map((group, i) => {
+    const related = services.filter(service => service.pillar?.toUpperCase() === group.key);
+    return <details open={i === 0}>
+      <summary>
+        <span class="pillar">{group.label}</span>
+        <span class="service-name">{group.name}</span>
+        <span class="plus" aria-hidden="true"></span>
+      </summary>
+      <div class="service-body">
+        {related.length ? related.map(service => <section>
+          <h3>{service.title}</h3><p>{service.description}</p>
+          {service.deliverables?.length && <ul>{service.deliverables.map(item => <li>{item}</li>)}</ul>}
+          {service.relatedProjects?.map(project => <a class="line-link" href={'/work/' + project.slug}>{project.title}</a>)}
+        </section>) : <><p>{group.description}</p><ul>{group.items.map(item => <li>{item}</li>)}</ul></>}
+      </div>
+    </details>;
+  })}
+</div>

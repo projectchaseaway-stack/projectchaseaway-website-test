@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case-study editor | Chaseaway</title><link rel="stylesheet" href="/cms/editor.css">
+  <script type="module" src="/cms/editor.js"></script>
+</head>
+<body>
+  <header><a href="/">chaseaway.</a><a href="/work/">View portfolio ↗</a></header>
+  <main>
+    <p class="eyebrow">Local editorial studio</p><h1>Case studies<span>.</span></h1>
+    <p class="lede">Write a project story and preview its own page. Changes stay on this computer.</p>
+    <div class="workspace">
+      <aside aria-label="Saved case studies"><button type="button" id="new">New case study</button><h2>Your case studies</h2><div id="records">Loading…</div></aside>
+      <form id="editor">
+        <h2 id="form-title">New case study</h2>
+        <label>Project title<input name="title" maxlength="150" required></label>
+        <div class="pair"><label>Project type<select name="projectType"><option>Concept</option><option>Experiment</option><option>Internal product</option><option>Client work</option></select></label>
+        <label>Industry<input name="industry" maxlength="100"></label></div>
+        <label>Portfolio summary<textarea name="summary" maxlength="600" rows="3"></textarea></label>
+        <p class="upload-help">Attach PNG, JPEG or WebP screenshots up to 8 MB each, or MP4 and WebM process videos up to 32 MB each.</p>
+        <label>Challenge<textarea name="challenge" maxlength="8000" rows="3"></textarea></label>
+        <fieldset data-attachments="challengeMedia"><legend>Challenge media</legend><div class="attachment-list"></div><label>Add screenshots or video<input type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,.mp4,.webm" multiple></label></fieldset>
+        <label>Solution<textarea name="solution" maxlength="8000" rows="3"></textarea></label>
+        <fieldset data-attachments="solutionMedia"><legend>Solution media</legend><div class="attachment-list"></div><label>Add screenshots or video<input type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,.mp4,.webm" multiple></label></fieldset>
+        <label>Verified results<textarea name="results" maxlength="8000" rows="3"></textarea></label>
+        <fieldset data-attachments="resultsMedia"><legend>Verified results media</legend><div class="attachment-list"></div><label>Add screenshots or video<input type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,.mp4,.webm" multiple></label></fieldset>
+        <fieldset><legend>Cover image</legend>
+          <img id="cover-preview" alt="" hidden>
+          <label>Choose a JPEG, PNG or WebP up to 2 MB<input id="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <label>Image description<input name="alt" maxlength="250"></label>
+          <label class="check" id="remove-wrap" hidden><input type="checkbox" id="remove">Remove saved cover</label>
+        </fieldset>
+        <label class="check"><input type="checkbox" name="visible">Show on the local Work page</label>
+        <div class="actions"><button type="submit">Save case study</button><a id="draft" hidden>Preview draft ↗</a><a id="page" hidden>Open portfolio page ↗</a></div>
+      </form>
+    </div><p role="status" id="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

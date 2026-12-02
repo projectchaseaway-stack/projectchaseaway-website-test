@@ -1,0 +1,6 @@
+---
+import {getPageCopy} from '../lib/page-content';
+const copy=await getPageCopy('global');
+const {headline=copy.bandHeadline}=Astro.props;
+---
+<section class="contact-band"><div class="wrap"><span class="eyebrow">{copy.bandLabel}</span><div><h2>{headline}</h2><a class="round-arrow" href="/contact" aria-label={copy.projectCTA}>↗</a></div></div></section>

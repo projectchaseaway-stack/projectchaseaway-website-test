@@ -1,0 +1,21 @@
+---
+import StoryImage from './StoryImage.astro';
+import type { SectionMedia } from '../lib/content';
+interface Props { items: SectionMedia[] }
+const items = Astro.props.items.filter(item => item &&
+  (item.kind === 'image' || item.kind === 'video') &&
+  (item.url?.startsWith('https://') || item.url?.startsWith('/cms/media/')));
+---
+{items.map(item => <figure class="attachment">
+  {item.kind === 'image'
+    ? <StoryImage media={item} sizes="(max-width: 760px) 90vw, 760px" />
+    : <video src={item.url} controls playsinline preload="metadata" aria-label={item.alt}>
+        <a href={item.url}>Open video</a>
+      </video>}
+  {(item.caption || item.kind === 'video') && <figcaption>{item.caption || item.alt}</figcaption>}
+</figure>)}
+<style>
+  .attachment{margin:1.5rem 0}
+  .attachment :global(img), .attachment video{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain;background:#161719}
+  figcaption{margin-top:.6rem;font-size:.9rem;line-height:1.45}
+</style>

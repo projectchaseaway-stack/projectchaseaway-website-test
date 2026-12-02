@@ -1,0 +1,13 @@
+name = "projectchaseaway-website"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "./dist"
+
+# Before an approved live launch, configure the INQUIRY_LIMITS binding
+# for the matching Pages environment. Keep preview and production separate.
+
+[vars]
+SANITY_PROJECT_ID = "e930w6lv"
+SANITY_DATASET = "production"
+# Set SITE_URL to the custom domain once attached. Cloudflare supplies CF_PAGES_URL on the first deployment.
+CHASEAWAY_DEMO = "false"
+PUBLIC_INQUIRY_MODE = "mock"

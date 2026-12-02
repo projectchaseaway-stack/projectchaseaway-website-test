@@ -1,0 +1,7 @@
+---
+import {getPageCopy} from '../lib/page-content';
+import Layout from '../layouts/Layout.astro';
+import ContactBand from '../components/ContactBand.astro';
+const copy=await getPageCopy('about');
+---
+<Layout page="about" title={copy.metaTitle} description={copy.metaDescription}><header class="wrap page-head"><span class="eyebrow">{copy.eyebrow}</span><h1>{copy.headline}<br/><em>{copy.headlineEmphasis}</em></h1><p>{copy.introduction}</p></header><section class="section dark"><div class="wrap split"><div><span class="eyebrow">{copy.approachLabel}</span><h2>{copy.approachTitle}</h2></div><div class="prose"><p>{copy.approachParagraphOne}</p><p>{copy.approachParagraphTwo}</p></div></div></section><ContactBand/></Layout>

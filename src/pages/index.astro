@@ -1,0 +1,24 @@
+---
+import {getPageCopy} from '../lib/page-content';
+import Layout from '../layouts/Layout.astro';
+import Sculpture from '../components/three/Sculpture';
+import Capabilities from '../components/Capabilities.astro';
+import ContactBand from '../components/ContactBand.astro';
+import {getHomepage,getInsights} from '../lib/content';
+import {getPortfolio} from '../lib/portfolio';
+const [home,cases,insights]=await Promise.all([getHomepage(),getPortfolio(),getInsights()]);
+const selected=home?.featuredCases?.length?home.featuredCases:cases.filter(c=>c.featured);
+const picks=(selected.length?selected:cases).slice(0,2);
+const process=home?.process ?? [];
+const copy=await getPageCopy('home',{headline:home?.headline,supportingCopy:home?.supportingCopy,primaryCTA:home?.primaryCTA,secondaryCTA:home?.secondaryCTA,manifesto:home?.manifesto,lab:home?.lab,servicesIntro:home?.servicesIntro,contactHeadline:home?.contactCTA,...Object.fromEntries(process.flatMap((s,i)=>[[`stage${i+1}Title`,s.title],[`stage${i+1}Description`,s.description]]))});
+const stages=Array.from({length:process.length || 5},(_,i)=>({title:copy[`stage${i+1}Title`] ?? process[i]?.title,description:copy[`stage${i+1}Description`] ?? process[i]?.description}));
+const headline=copy.headline;
+---
+<Layout page="home" title={copy.metaTitle}><section class="hero"><div class="hero-grid wrap"><div class="hero-copy"><p class="hero-label"><span></span>{copy.eyebrow}</p><h1>{headline==='Agency for the next version.'?<Fragment>Agency for<br/>the next<br/><em>version.</em></Fragment>:headline}</h1><p class="hero-intro">{copy.supportingCopy}</p><div class="hero-actions"><a href="/contact" class="button primary">{copy.primaryCTA} <span aria-hidden="true">↗</span></a><a href="/work" class="line-link">{copy.secondaryCTA} <span aria-hidden="true">↓</span></a></div></div><figure class="hero-art"><div class="art-grid"></div><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><Sculpture client:visible/><figcaption><span>{copy.artLabel}</span><span>{copy.artTitle}</span></figcaption></figure></div><div class="hero-base wrap"><span>{copy.strategy} <b>·</b> {copy.design} <b>·</b> {copy.technology}</span><a href="#manifesto">{copy.scrollLink}</a></div></section>
+<section id="manifesto" class="section manifesto wrap" data-rise><span class="eyebrow">{copy.manifestoLabel}</span><div><h2>{copy.manifestoTitle}<br/><em>{copy.manifestoEmphasis}</em></h2><p>{copy.manifesto}</p><a href="/about" class="line-link">{copy.studioLink}</a></div></section>
+<section class="work-section section"><div class="wrap"><div class="section-head"><div><span class="eyebrow">{copy.workLabel}</span><h2>{copy.workTitle}</h2></div><a class="line-link" href="/work">{copy.workLink}</a></div>{picks.length>0?<div class="projects">{picks.map(c=><a href={'/work/'+c.slug} class="project"><div class="project-img">{c.cover?.url && <img src={c.cover.url} alt={c.cover.alt || ''} loading="lazy" width="800" height="500"/>}</div><div class="project-meta">{c.demo?copy.sampleLabel+' · ':''}{c.projectType}</div><h3>{c.title} ↗</h3><p>{c.summary}</p></a>)}</div>:<p class="section-note">{copy.workEmpty}</p>}</div></section>
+<section class="section wrap"><div class="section-head"><div><span class="eyebrow">{copy.capabilitiesLabel}</span><h2>{copy.capabilitiesTitle}</h2></div></div>{copy.servicesIntro && <p>{copy.servicesIntro}</p>}<Capabilities/></section>
+<section class="section dark"><div class="wrap split"><div><span class="eyebrow">{copy.processLabel}</span><h2>{copy.processTitle}</h2></div><div class="process">{stages.map((s,i)=><details open={i===0}><summary>{s.title}<span aria-hidden="true">+</span></summary><p>{s.description}</p></details>)}</div></div></section>
+<section class="section wrap split"><div><span class="eyebrow">{copy.labLabel}</span><h2>{copy.labTitle}</h2></div><div class="prose"><p>{copy.lab}</p><a class="line-link" href="/work">{copy.labLink}</a></div></section>
+{insights.length>0 && <section class="section wrap"><span class="eyebrow">{copy.insightsLabel}</span>{insights.slice(0,3).map(a=><h3><a href={'/insights/'+a.slug}>{a.title} ↗</a></h3>)}</section>}
+<ContactBand headline={copy.contactHeadline || undefined}/></Layout>

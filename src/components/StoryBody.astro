@@ -1,0 +1,10 @@
+---
+import type {RichBlock} from '../lib/content';
+interface Props {blocks?:RichBlock[]}
+const {blocks=[]}=Astro.props;
+---
+{(blocks ?? []).map(block=>{
+ const Tag=block.style==='h2'?'h2':block.style==='h3'?'h3':block.style==='blockquote'?'blockquote':'p';
+ return <Tag>{block.children?.map(span=>span.marks?.includes('strong') ? <strong>{span.marks.includes('em')?<em>{span.text}</em>:span.text}</strong>:span.marks?.includes('em')?<em>{span.text}</em>:span.text)}</Tag>
+})}
+

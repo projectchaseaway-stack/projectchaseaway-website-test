@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website pages | Chaseaway CMS</title><link rel="stylesheet" href="/cms/editor.css"><link rel="stylesheet" href="/cms/pages/editor.css">
+<script src="/cms/pages/editor.js" type="module"></script></head>
+<body><header><a href="/">chaseaway.</a><nav aria-label="Editorial navigation"><a href="/cms/pages/" aria-current="page">Website pages</a><a href="/cms/">Case studies</a></nav></header>
+<main><p class="eyebrow">Local editorial studio</p><h1>Website pages<span>.</span></h1>
+<p class="lede">Edit page text and attach supporting content. Apply a draft to review it on your local site.</p>
+<div class="workspace"><aside><label for="page">Page or template</label><select id="page" disabled></select>
+<p id="scope"></p><a id="visit" target="_blank" rel="noopener" hidden>Open local page ↗</a></aside>
+<form id="page-form" hidden>
+  <h2 id="page-title"></h2><p id="state"></p>
+  <div id="copy"></div>
+  <fieldset><legend>Page attachments</legend><div id="attachments"></div>
+    <label>Attach images, videos or PDFs<input id="file" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,application/pdf"></label>
+    <small>Images and PDFs up to 8 MB each. MP4 and WebM up to 32 MB each.</small>
+    <button id="add-link" type="button">Add HTTPS link</button>
+  </fieldset>
+  <div class="actions"><button type="submit" value="draft">Save draft</button><button type="submit" value="apply">Apply to local site</button>
+  <button type="submit" id="withdraw" value="withdraw" hidden>Withdraw local changes</button></div>
+</form></div><p role="status" id="status" aria-live="polite"></p></main></body></html>
